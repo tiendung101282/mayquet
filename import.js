@@ -61,7 +61,7 @@ $('restore').onchange=async e=>{
     let n=0;
     for(const d of JSON.parse(await file.text()).docs){
       const old=docs.find(x=>x.id===d.id);if(old&&old.updated>=d.updated)continue;
-      const list=d.pages.map(p=>({marks:Array.isArray(p.marks)?p.marks:[],quad:p.quad,filter:p.filter,rot:p.rot,src:fromData(p.src),out:fromData(p.out)}));
+      const list=d.pages.map(p=>({tv:+p.tv||0,th:+p.th||0,ta:+p.ta||0,marks:Array.isArray(p.marks)?p.marks:[],quad:p.quad,filter:p.filter,rot:p.rot,src:fromData(p.src),out:fromData(p.out)}));
       const doc={id:String(d.id),name:String(d.name),created:+d.created,updated:+d.updated,count:0,thumb:null,edited:!!d.edited};
       if(typeof d.orig==='string'&&d.orig.startsWith('data:application/pdf;base64,'))doc.orig=asPdf(Uint8Array.from(atob(d.orig.slice(28)),c=>c.charCodeAt(0)));
       await store(doc,list);n++;
