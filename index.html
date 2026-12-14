@@ -14,8 +14,8 @@
 :root[data-theme="dark"]{--bg:#101615;--card:#1a2221;--fg:#e6eeec;--mute:#94a5a1;--line:#2e3a38;--accent:#3cc4a8;--on:#06231d;--bad:#ff8a80;color-scheme:dark}
 *{box-sizing:border-box}
 body{background:var(--bg);color:var(--fg);font:15px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
-details summary{cursor:pointer;font-weight:500}#dStatus.bad{color:var(--bad)}b{overflow-wrap:anywhere}
-.wrap{max-width:760px;margin:0 auto;padding-block:16px 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
+.drow{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-start}.drow details{flex:1 1 130px}.drow details[open]{flex-basis:100%}.drow>button{flex:1 1 130px}.drow details:not([open]){padding-block:10px;gap:0}details summary{cursor:pointer;font-weight:500}#dStatus:empty{display:none}#dStatus.bad{color:var(--bad)}b{overflow-wrap:anywhere}
+.wrap{max-width:760px;margin:0 auto;padding-block:16px 140px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:16px}
 h1{font-size:22px;margin:0}
 p{margin:0}.mute{color:var(--mute);font-size:13px}
 button,.btn{font:inherit;font-weight:500;border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:10px 14px;cursor:pointer;text-align:center}
@@ -35,7 +35,16 @@ input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:10px}
 label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);flex:1 1 180px}
 input[type=text],select,textarea{font:inherit;font-size:16px;color:var(--fg);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:8px;width:100%}
-#msg{min-height:20px;font-size:13px;color:var(--mute)}#msg.bad{color:var(--bad)}
+#msg{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);left:max(16px,env(safe-area-inset-left,0px));right:max(16px,env(safe-area-inset-right,0px));z-index:4;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font-size:13px;box-shadow:0 4px 16px #0003}#msg:empty{display:none}#msg.bad{color:var(--bad)}
+#dock{position:fixed;left:0;right:0;bottom:0;z-index:3;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;justify-items:center;gap:12px;background:var(--card);border-top:1px solid var(--line);padding:8px max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 8px) max(16px,env(safe-area-inset-left,0px))}
+#dock label{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:12px;font-weight:500;cursor:pointer}
+#dock svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#dock .side{width:92px;height:56px;border-radius:28px;border:1px solid var(--line)}
+#dock .lib{grid-column:1}
+#dock .shoot{grid-column:2;width:76px;height:76px;border-radius:50%;background:var(--accent);color:var(--on);margin-top:-30px;border:4px solid var(--bg);box-shadow:0 4px 14px #0004}
+#dock .pdf{grid-column:3}
+#dock .shoot svg{width:28px;height:28px}
+#dock label:focus-within{outline:2px solid var(--accent);outline-offset:2px}
 #ed{position:fixed;inset:0;z-index:5;background:var(--bg);display:flex;flex-direction:column;gap:8px;padding:calc(env(safe-area-inset-top,0px) + 10px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 10px) max(16px,env(safe-area-inset-left,0px))}
 #stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;position:relative}
 #cv{max-width:100%;max-height:100%}
@@ -51,7 +60,7 @@ h2{font-size:18px;margin:0}
 #list img{width:64px;height:80px;object-fit:cover;border:1px solid var(--line);border-radius:4px;background:#fff;flex:none}
 #list span{min-width:0;overflow-wrap:anywhere}
 #list small{display:block;color:var(--mute);font-weight:400}
-#share{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 10px);z-index:2;padding-block:14px;box-shadow:0 4px 16px #0005}
+#share{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 84px);z-index:2;padding-block:14px;box-shadow:0 4px 16px #0005}
 .chk{display:flex;gap:8px;align-items:center;font-size:14px}
 #tiltTools{display:flex;flex-direction:column;gap:4px}#tiltTools .f{flex:none}#tiltTools input{width:100%}
 #drawTools{display:flex;flex-direction:column;gap:6px}
@@ -81,15 +90,15 @@ h2{font-size:18px;margin:0}
 <main class="wrap">
   <header>
     <h1>Máy quét tài liệu</h1>
-    <p class="mute">Chụp, cắt góc, làm rõ chữ và xuất PDF. Ảnh được xử lý ngay trên máy của bạn.</p>
   </header>
-  <div class="row">
-    <label class="btn primary">Chụp ảnh<input type="file" id="cam" accept="image/*" capture="environment"></label>
-    <label class="btn">Chọn từ thư viện<input type="file" id="lib" accept="image/*" multiple></label>
-    <label class="btn">Nhập file PDF<input type="file" id="pdfIn" accept="application/pdf,.pdf" multiple></label>
-  </div>
+  <nav id="dock" aria-label="Thêm tài liệu">
+    <label class="side lib"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M5 18l5-5 3 3 3-4 4 5"/></svg><span>Thư viện</span><input type="file" id="lib" accept="image/*" multiple></label>
+    <label class="shoot"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Chụp</span><input type="file" id="cam" accept="image/*" capture="environment"></label>
+    <label class="side pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4"/><path d="M12 11v6m-3-3l3 3 3-3"/></svg><span>Nhập PDF</span><input type="file" id="pdfIn" accept="application/pdf,.pdf" multiple></label>
+  </nav>
   <div id="msg" role="status"></div>
   <button class="primary" id="sendNow" hidden></button>
+  <div class="drow">
   <details class="panel"><summary>Google Drive</summary>
     <label class="f">Client ID<input type="text" id="cid" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <label class="f">Tên thư mục trên Drive (dùng khi tạo lần đầu)<input type="text" id="fname"></label>
@@ -97,13 +106,14 @@ h2{font-size:18px;margin:0}
     <button id="setSave">Lưu cài đặt</button>
     <div class="row"><button class="primary" id="connect">Kết nối Google Drive</button><button id="connect2">Kết nối cách 2</button></div>
   </details>
-  <div class="row"><button id="syncNow">Đồng bộ ngay</button></div>
+  <button id="syncNow">Đồng bộ ngay</button>
+  </div>
   <div id="dStatus" class="mute" role="status"></div>
   <section id="home">
     <h2 id="count">Tất cả (0)</h2>
     <input type="text" id="q" placeholder="Tìm theo tên tài liệu" aria-label="Tìm theo tên tài liệu">
     <ul id="list"></ul>
-    <div id="none" class="empty"><p>Chưa có tài liệu nào.</p><p class="mute">Bấm Chụp ảnh hoặc Chọn từ thư viện, tài liệu sẽ tự lưu tại đây.</p></div>
+    <div id="none" class="empty"><p>Chưa có tài liệu nào.</p><p class="mute">Bấm Chụp hoặc Thư viện ở cuối màn hình, tài liệu sẽ tự lưu tại đây.</p></div>
     <div class="row"><button id="backup">Sao lưu ra file</button><label class="btn">Khôi phục từ file<input type="file" id="restore" accept=".json,application/json"></label></div>
     <p class="mute">Tài liệu lưu trên máy và đồng bộ lên Google Drive khi đã kết nối. Hãy xem dòng trạng thái trước khi xóa app hoặc đổi máy.</p>
   </section>
