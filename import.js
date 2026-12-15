@@ -50,7 +50,7 @@ $('backup').onclick=async()=>{
     await chain;const parts=['{"v":1,"docs":['];
     for(const [i,d] of docs.entries()){
       const out=[];for(const {url,...p} of await pagesOf(d.id))out.push({...p,src:await toData(p.src),out:await toData(p.out)});
-      parts.push((i?',':'')+JSON.stringify({id:d.id,name:d.name,created:d.created,updated:d.updated,edited:!!d.edited,orig:d.orig?await toData(d.orig):undefined,pages:out}));
+      parts.push((i?',':'')+JSON.stringify({id:d.id,name:d.name,created:d.created,updated:d.updated,order:d.order,orderAt:d.orderAt,edited:!!d.edited,orig:d.orig?await toData(d.orig):undefined,pages:out}));
     }
     parts.push(']}');await save('sao-luu-quet-'+stamp(Date.now()).replace(/[ .]/g,'-')+'.json',new Blob(parts));
   }catch(e){say('Không tạo được file sao lưu.',true)}
@@ -62,7 +62,7 @@ $('restore').onchange=async e=>{
     for(const d of JSON.parse(await file.text()).docs){
       const old=docs.find(x=>x.id===d.id);if(old&&old.updated>=d.updated)continue;
       const list=d.pages.map(p=>({tv:+p.tv||0,th:+p.th||0,ta:+p.ta||0,marks:Array.isArray(p.marks)?p.marks:[],quad:p.quad,filter:p.filter,rot:p.rot,src:fromData(p.src),out:fromData(p.out)}));
-      const doc={id:String(d.id),name:String(d.name),created:+d.created,updated:+d.updated,count:0,thumb:null,edited:!!d.edited};
+      const doc={id:String(d.id),name:String(d.name),created:+d.created,updated:+d.updated,count:0,thumb:null,edited:!!d.edited,order:d.order,orderAt:d.orderAt};
       if(typeof d.orig==='string'&&d.orig.startsWith('data:application/pdf;base64,'))doc.orig=asPdf(Uint8Array.from(atob(d.orig.slice(28)),c=>c.charCodeAt(0)));
       await store(doc,list);n++;
     }

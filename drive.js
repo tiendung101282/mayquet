@@ -100,6 +100,10 @@ async function sync(){
     const gone=LS.get('deleted',{});
     for(const [id,when] of Object.entries(gone)){const r=remote.get(id);if(r&&r.updated>when)continue;
       for(const f of [r,pdfs.get(id),origs.get(id)])if(f)await json('drive/v3/files/'+f.id,'PATCH',{trashed:true});remote.delete(id)}
+    /* thứ tự tự sắp xếp: chỉ cập nhật thông tin file, không tải lại nội dung */
+    for(const d of docs){const r=remote.get(d.id);if(!r)continue;const ro=+r.appProperties.orderAt||0,lo=d.orderAt||0;
+      if(lo>ro)await json('drive/v3/files/'+r.id,'PATCH',{appProperties:{order:String(d.order),orderAt:String(lo)}});
+      else if(ro>lo){d.order=+r.appProperties.order;d.orderAt=ro;db.transaction('docs','readwrite').objectStore('docs').put(d,d.id);drawList()}}
     /* 2. đẩy bản mới trên máy lên */
     let up=0,down=0;
     for(const d of [...docs]){
@@ -110,7 +114,7 @@ async function sync(){
         if(o)await json('drive/v3/files/'+o.id,'PATCH',{name:d.name+'.pdf'});
         else await upload(null,{name:d.name+'.pdf',parents:[root],appProperties:{app:'mayquet',kind:'orig',doc:d.id}},d.orig)}
       if(!d.orig||d.edited)await upload(old&&old.id,{name:d.name+(d.orig?' (đã sửa)':'')+'.pdf',appProperties:{app:'mayquet',kind:'pdf',doc:d.id},...(old?{}:{parents:[root]})},await makePDF(list,'a4'));
-      await upload(r&&r.id,{name:d.name+'.scan.json',appProperties:{app:'mayquet',kind:'data',doc:d.id,updated:String(stamped)},...(r?{}:{parents:[dataDir]})},data);
+      await upload(r&&r.id,{name:d.name+'.scan.json',appProperties:{app:'mayquet',kind:'data',doc:d.id,updated:String(stamped),...(d.orderAt?{order:String(d.order),orderAt:String(d.orderAt)}:{})},...(r?{}:{parents:[dataDir]})},data);
       up++;
     }
     /* 3. tải về bản mới hơn hoặc máy chưa có */
@@ -119,7 +123,8 @@ async function sync(){
       status('Đang tải về: '+r.name.replace('.scan.json',''));
       for(const d of (await (await api('drive/v3/files/'+r.id+'?alt=media')).json()).docs){
         const list=d.pages.map(p=>({...p,src:fromData(p.src),out:fromData(p.out)}));
-        const doc={id:String(d.id),name:String(d.name),created:+d.created,updated:+d.updated,count:0,thumb:null,edited:!!d.edited},o=origs.get(id);
+        const doc={id:String(d.id),name:String(d.name),created:+d.created,updated:+d.updated,count:0,thumb:null,edited:!!d.edited},o=origs.get(id),a=r.appProperties;
+        if(a.orderAt){doc.order=+a.order;doc.orderAt=+a.orderAt}
         if(d.hasOrig&&o)doc.orig=new Blob([await (await api('drive/v3/files/'+o.id+'?alt=media')).blob()],{type:'application/pdf'});
         await rawStore(doc,list);down++;
       }
@@ -133,6 +138,7 @@ async function sync(){
   if(again){again=false;later()}
 }
 
+onOrder=later;
 $('cid').value=LS.get('clientId','');$('fname').value=LS.get('folderName','Máy quét tài liệu');$('uri').textContent=here();$('origin').textContent=location.origin;
 $('setSave').onclick=()=>{LS.set('clientId',$('cid').value.trim());LS.set('folderName',$('fname').value.trim()||'Máy quét tài liệu');status('Đã lưu cài đặt.')};
 $('connect').onclick=connectPopup;$('connect2').onclick=connectRedirect;
